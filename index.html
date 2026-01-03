@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🇳🇬 Mama Ajani Golden Supermarket</title>
+    <meta name="theme-color" content="#FFD700">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --gold: #FFD700; --deep-gold: #B8860B; --red: #DC143C; --green: #228B22;
+            --whatsapp: #25D366; --whatsapp-dark: #128C7E; --email: #EA4335;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #fff9e6 0%, #ffebcc 100%);
+            min-height: 100vh; padding: 15px; color: #333; line-height: 1.6;
+        }
+        .app-container { max-width: 500px; margin: 0 auto; }
+        .app-header {
+            background: linear-gradient(90deg, var(--red) 0%, var(--gold) 50%, var(--green) 100%);
+            padding: 15px 20px; border-radius: 15px; margin-bottom: 15px; text-align: center;
+            border: 3px solid var(--deep-gold); box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .app-title { color: #000; font-weight: 900; font-size: 1.8rem; margin-bottom: 5px; }
+        .app-subtitle { color: #000; font-size: 0.9rem; font-weight: 700; }
+        .app-tagline {
+            background: linear-gradient(45deg, var(--deep-gold), var(--gold)); color: white;
+            padding: 6px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+            display: inline-block; margin-top: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .app-card {
+            background: rgba(255,255,255,0.95); padding: 20px; border-radius: 15px;
+            margin-bottom: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-top: 3px solid var(--gold); border-left: 3px solid var(--red);
+            border-bottom: 3px solid var(--green);
+        }
+        .card-title {
+            font-size: 1.2rem; margin-bottom: 15px; color: var(--red);
+            display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--gold);
+            padding-bottom: 8px;
+        }
+        .quick-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 15px 0;
+        }
+        .quick-item {
+            background: linear-gradient(135deg, var(--green) 0%, #1a6d1a 100%); color: white;
+            border: none; border-radius: 10px; padding: 15px 5px; font-size: 1.5rem;
+            cursor: pointer; display: flex; flex-direction: column; align-items: center;
+            box-shadow: 0 3px 8px rgba(34,139,34,0.3); transition: all 0.3s;
+        }
+        .quick-item:active { transform: scale(0.95); }
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-label { font-weight: 700; margin-bottom: 8px; color: var(--deep-gold); font-size: 0.9rem; }
+        .form-input {
+            padding: 14px; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem;
+            background: #fff; width: 100%;
+        }
+        .form-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,215,0,0.2); }
+        .btn {
+            background: linear-gradient(90deg, var(--red) 0%, var(--gold) 50%, var(--green) 100%);
+            color: white; border: none; border-radius: 10px; padding: 16px; font-weight: 800;
+            font-size: 1.1rem; cursor: pointer; width: 100%; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: all 0.3s;
+        }
+        .btn:active { transform: translateY(2px); }
+        .btn-whatsapp { background: linear-gradient(90deg, var(--whatsapp) 0%, var(--whatsapp-dark) 100%); }
+        .btn-email { background: linear-gradient(90deg, var(--email) 0%, #C5221F 100%); }
+        .btn-gold { background: linear-gradient(90deg, var(--deep-gold) 0%, var(--gold) 100%); }
+        .cart-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.9rem; }
+        .cart-table th { background: linear-gradient(90deg, var(--red), var(--gold)); color: white; padding: 12px 8px; }
+        .cart-table td { padding: 12px 8px; border-bottom: 1px solid #eee; }
+        .delete-btn {
+            background: var(--red); color: white; border: none; border-radius: 6px;
+            padding: 6px 12px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center;
+        }
+        .delete-btn:active { transform: scale(0.95); }
+        .total-display {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--deep-gold) 100%); color: #000;
+            padding: 20px; border-radius: 15px; margin: 20px 0; text-align: center;
+            border: 3px solid var(--red); box-shadow: 0 6px 15px rgba(184,134,11,0.4);
+        }
+        .total-amount { font-size: 2.5rem; font-weight: 900; margin: 15px 0; }
+        .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(90deg, var(--red) 0%, var(--gold) 50%, var(--green) 100%);
+            display: flex; justify-content: space-around; align-items: center; padding: 10px 0;
+            border-top: 3px solid var(--deep-gold); z-index: 1000;
+        }
+        .nav-btn {
+            background: transparent; border: none; color: #000; font-size: 0.8rem;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            cursor: pointer; padding: 8px 12px; border-radius: 10px;
+        }
+        .nav-btn:active { background: rgba(255,255,255,0.2); transform: scale(0.95); }
+        .nav-btn i { font-size: 1.2rem; }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8);
+            display: flex; justify-content: center; align-items: center; z-index: 2000;
+            padding: 15px; opacity: 0; visibility: hidden; transition: all 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal {
+            background: white; border-radius: 15px; width: 100%; max-width: 500px;
+            transform: translateY(20px); transition: transform 0.3s; border: 3px solid var(--gold);
+        }
+        .modal-overlay.active .modal { transform: translateY(0); }
+        .phone-input-container { display: flex; gap: 8px; margin-bottom: 12px; }
+        .country-code { width: 70px; padding: 14px; border: 2px solid #ddd; border-radius: 10px; font-weight: bold; }
+        .phone-input { flex: 1; padding: 14px; border: 2px solid #ddd; border-radius: 10px; }
+        .toast {
+            position: fixed; bottom: 80px; left: 15px; right: 15px;
+            background: linear-gradient(90deg, var(--red), var(--gold)); color: white;
+            padding: 15px 20px; border-radius: 15px; box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            transform: translateY(100px); opacity: 0; transition: all 0.4s; z-index: 1500;
+            font-weight: 600; text-align: center;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        @media (max-width: 360px) {
+            .quick-grid { grid-template-columns: repeat(3, 1fr); }
+            .action-grid { grid-template-columns: 1fr; }
+        }
+        @media print { .no-print { display: none !important; } body { background: white; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1 class="app-title">🛒 MAMA AJANI</h1>
+            <p class="app-subtitle">Golden Supermarket Calculator</p>
+            <div class="app-tagline"><i class="fas fa-award"></i> QUALITY • TRUST • VALUE</div>
+        </header>
+
+        <section class="app-card" id="customerCard">
+            <h2 class="card-title"><i class="fas fa-user"></i> CUSTOMER</h2>
+            <div class="form-grid">
+                <div class="form-group"><label class="form-label"><i class="fas fa-user-circle"></i> Name</label>
+                    <input type="text" class="form-input" id="customerName" placeholder="Customer name">
+                </div>
+                <div class="form-group"><label class="form-label"><i class="fas fa-phone"></i> Phone</label>
+                    <input type="tel" class="form-input" id="customerPhone" placeholder="0803 123 4567">
+                </div>
+            </div>
+        </section>
+
+        <section class="app-card">
+            <h2 class="card-title"><i class="fas fa-bolt"></i> QUICK ADD</h2>
+            <div class="quick-grid" id="quickItems"></div>
+        </section>
+
+        <section class="app-card">
+            <h2 class="card-title"><i class="fas fa-plus-circle"></i> ADD ITEM</h2>
+            <div class="form-grid">
+                <div class="form-group"><label class="form-label"><i class="fas fa-tag"></i> Item Name</label>
+                    <input type="text" class="form-input" id="itemName" placeholder="Item name">
+                </div>
+                <div class="form-group"><label class="form-label"><i class="fas fa-balance-scale"></i> Quantity</label>
+                    <input type="number" class="form-input" id="itemQuantity" value="1" min="0.1" step="0.1">
+                </div>
+                <div class="form-group"><label class="form-label"><i class="fas fa-money-bill-wave"></i> Price (₦)</label>
+                    <input type="number" class="form-input" id="itemPrice" value="0" min="0" step="100">
+                </div>
+            </div>
+            <button class="btn" onclick="addItem()"><i class="fas fa-cart-plus"></i> ADD TO CART</button>
+        </section>
+
+        <section class="app-card" id="cartSection" style="display: none;">
+            <h2 class="card-title"><i class="fas fa-shopping-cart"></i> CART</h2>
+            <div style="overflow-x: auto;">
+                <table class="cart-table" id="cartTable">
+                    <thead><tr><th>ITEM</th><th>QTY</th><th>PRICE</th><th>TOTAL</th><th></th></tr></thead>
+                    <tbody id="cartBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="total-display" id="totalDisplay" style="display: none;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 10px;">TOTAL TO PAY</h2>
+            <h1 class="total-amount" id="totalAmount">₦0</h1>
+            <p id="itemCount" style="font-size: 1rem;">0 items</p>
+        </section>
+
+        <section class="app-card" id="actionSection" style="display: none;">
+            <h2 class="card-title"><i class="fas fa-share-alt"></i> SHARE INVOICE</h2>
+            <div class="action-grid">
+                <button class="btn btn-whatsapp" onclick="showWhatsAppModal()"><i class="fab fa-whatsapp"></i> WHATSAPP</button>
+                <button class="btn btn-email" onclick="showEmailModal()"><i class="fas fa-envelope"></i> EMAIL</button>
+                <button class="btn btn-gold" onclick="printReceipt()"><i class="fas fa-print"></i> PRINT</button>
+                <button class="btn" onclick="downloadPDFReceipt()"><i class="fas fa-file-pdf"></i> PDF</button>
+            </div>
+            <div style="margin-top: 15px;">
+                <button class="btn" onclick="clearCart()" style="background: linear-gradient(90deg, #666, #999);">
+                    <i class="fas fa-trash"></i> CLEAR CART
+                </button>
+            </div>
+        </section>
+
+        <section class="app-card" id="emptyState">
+            <div style="text-align: center; padding: 30px 20px;">
+                <div style="font-size: 4rem; margin-bottom: 20px;">🛒</div>
+                <h2 style="color: var(--deep-gold); margin-bottom: 15px;">Cart is Empty</h2>
+                <p style="color: #666; margin-bottom: 25px;">Add items to start shopping!</p>
+            </div>
+        </section>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn" onclick="scrollToSection('customerCard')"><i class="fas fa-user"></i><span>Customer</span></button>
+        <button class="nav-btn" onclick="scrollToSection('cartSection')"><i class="fas fa-shopping-cart"></i><span>Cart</span></button>
+        <button class="nav-btn" onclick="showWhatsAppModal()"><i class="fab fa-whatsapp"></i><span>WhatsApp</span></button>
+        <button class="nav-btn" onclick="showEmailModal()"><i class="fas fa-envelope"></i><span>Email</span></button>
+    </nav>
+
+    <div class="modal-overlay" id="whatsAppModal">
+        <div class="modal">
+            <div style="background: linear-gradient(90deg, var(--whatsapp), var(--whatsapp-dark)); padding: 20px; border-radius: 15px 15px 0 0; color: white; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 1.4rem;"><i class="fab fa-whatsapp"></i> SEND TO WHATSAPP</h2>
+                <button onclick="closeWhatsAppModal()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div style="padding: 20px;">
+                <div class="form-group"><label class="form-label"><i class="fas fa-phone"></i> WhatsApp Number</label>
+                    <div class="phone-input-container">
+                        <input type="text" class="country-code" id="countryCode" value="+234" maxlength="4">
+                        <input type="tel" class="phone-input" id="whatsappNumber" placeholder="803 123 4567">
+                    </div>
+                    <p style="font-size: 0.8rem; color: #666; margin-top: 5px;"><i class="fas fa-info-circle"></i> Enter customer's WhatsApp number</p>
+                </div>
+                <div class="form-group"><label class="form-label"><i class="fas fa-comment"></i> Message</label>
+                    <textarea class="form-input" id="whatsappMessage" rows="3" placeholder="Hello! Here's your invoice..."></textarea>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-whatsapp" onclick="sendWhatsAppInvoice()"><i class="fab fa-whatsapp"></i> SEND INVOICE</button>
+                    <button class="btn" onclick="closeWhatsAppModal()" style="margin-top: 10px; background: #666;"><i class="fas fa-times"></i> CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="emailModal">
+        <div class="modal">
+            <div style="background: linear-gradient(90deg, var(--email), #C5221F); padding: 20px; border-radius: 15px 15px 0 0; color: white; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 1.4rem;"><i class="fas fa-envelope"></i> SEND EMAIL</h2>
+                <button onclick="closeEmailModal()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div style="padding: 20px;">
+                <div class="form-group"><label class="form-label"><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" class="form-input" id="recipientEmail" placeholder="customer@example.com">
+                </div>
+                <div class="form-group"><label class="form-label"><i class="fas fa-comment"></i> Message</label>
+                    <textarea class="form-input" id="emailMessage" rows="3" placeholder="Dear customer, here is your invoice..."></textarea>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-email" onclick="sendEmailInvoice()"><i class="fas fa-paper-plane"></i> SEND EMAIL</button>
+                    <button class="btn" onclick="closeEmailModal()" style="margin-top: 10px; background: #666;"><i class="fas fa-times"></i> CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const { jsPDF } = window.jspdf;
+        let cart = JSON.parse(localStorage.getItem('mamaAjaniCart')) || [];
+        let invoiceNumber = parseInt(localStorage.getItem('mamaAjaniInvoiceNumber')) || 1001;
+        let grandTotal = 0;
+        let customer = { name: localStorage.getItem('mamaAjaniCustomerName') || '', phone: localStorage.getItem('mamaAjaniCustomerPhone') || '' };
+        
+        const popularItems = [
+            { name: "Rice (50kg)", price: 48000, emoji: "🍚" }, { name: "Garri (50kg)", price: 20000, emoji: "🌽" },
+            { name: "Beans (50kg)", price: 65000, emoji: "🫘" }, { name: "Yam (Tuber)", price: 5500, emoji: "🥔" },
+            { name: "Eggs (Crate)", price: 2800, emoji: "🥚" }, { name: "Oil (5L)", price: 38000, emoji: "🛢️" },
+            { name: "Bread", price: 1000, emoji: "🍞" }, { name: "Drinks", price: 2500, emoji: "🥤" },
+            { name: "Water (Bag)", price: 350, emoji: "💧" }, { name: "Detergent", price: 3200, emoji: "🧴" },
+            { name: "Tomatoes", price: 2200, emoji: "🍅" }, { name: "Plantain", price: 1800, emoji: "🍌" },
+            { name: "Chicken", price: 4500, emoji: "🍗" }, { name: "Beef (kg)", price: 3800, emoji: "🥩" },
+            { name: "Fish (kg)", price: 3200, emoji: "🐟" }, { name: "Milk", price: 1500, emoji: "🥛" }
+        ];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            renderQuickItems(); updateCartDisplay(); loadCustomerInfo();
+            document.getElementById('customerName').addEventListener('input', saveCustomerInfo);
+            document.getElementById('customerPhone').addEventListener('input', saveCustomerInfo);
+            document.getElementById('customerPhone').addEventListener('change', function() {
+                const phone = this.value.trim();
+                if (phone) {
+                    let formatted = phone.replace(/[^\d]/g, '');
+                    if (formatted.startsWith('0')) formatted = formatted.substring(1);
+                    document.getElementById('whatsappNumber').value = formatted;
+                }
+            });
+            setTimeout(() => showToast('Welcome to Mama Ajani! 🛒'), 500);
+            
+            // Service Worker Registration
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(err => console.log('SW failed:', err));
+            }
+            // Offline detection
+            window.addEventListener('offline', () => showToast('⚠️ Working offline'));
+            window.addEventListener('online', () => showToast('✅ Back online'));
+        });
+        
+        function loadCustomerInfo() {
+            document.getElementById('customerName').value = customer.name;
+            document.getElementById('customerPhone').value = customer.phone;
+            if (customer.phone) {
+                let formatted = customer.phone.replace(/[^\d]/g, '');
+                if (formatted.startsWith('0')) formatted = formatted.substring(1);
+                document.getElementById('whatsappNumber').value = formatted;
+            }
+        }
+        
+        function saveCustomerInfo() {
+            customer = { name: document.getElementById('customerName').value.trim(), phone: document.getElementById('customerPhone').value.trim() };
+            localStorage.setItem('mamaAjaniCustomerName', customer.name);
+            localStorage.setItem('mamaAjaniCustomerPhone', customer.phone);
+        }
+        
+        function renderQuickItems() {
+            const container = document.getElementById('quickItems');
+            container.innerHTML = '';
+            popularItems.forEach(item => {
+                const button = document.createElement('button');
+                button.className = 'quick-item';
+                button.innerHTML = `<div>${item.emoji}</div><div style="font-size: 0.7rem; margin-top: 5px;">${item.name.split(' ')[0]}</div>`;
+                button.onclick = () => addQuickItem(item);
+                container.appendChild(button);
+            });
+        }
+        
+        function addQuickItem(item) {
+            cart.push({ id: Date.now(), name: `${item.emoji} ${item.name}`, quantity: 1, price: item.price, total: item.price });
+            saveCart(); updateCartDisplay(); showToast(`Added ${item.name}`);
+        }
+        
+        function addItem() {
+            const name = document.getElementById('itemName').value.trim();
+            const quantity = parseFloat(document.getElementById('itemQuantity').value);
+            const price = parseFloat(document.getElementById('itemPrice').value);
+            if (!name) { showToast('Enter item name!', 'warning'); return; }
+            if (price <= 0) { showToast('Price must be > 0!', 'warning'); return; }
+            if (quantity <= 0) { showToast('Quantity must be > 0!', 'warning'); return; }
+            const total = quantity * price;
+            cart.push({ id: Date.now(), name: name, quantity: quantity, price: price, total: total });
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemQuantity').value = 1;
+            document.getElementById('itemPrice').value = 0;
+            saveCart(); updateCartDisplay(); showToast(`Added "${name}"`);
+        }
+        
+        function removeItem(id) {
+            cart = cart.filter(item => item.id !== id);
+            saveCart(); updateCartDisplay(); showToast('Item removed');
+        }
+        
+        function updateCartDisplay() {
+            const cartBody = document.getElementById('cartBody');
+            const totalAmount = document.getElementById('totalAmount');
+            const itemCount = document.getElementById('itemCount');
+            const cartSection = document.getElementById('cartSection');
+            const totalDisplay = document.getElementById('totalDisplay');
+            const actionSection = document.getElementById('actionSection');
+            const emptyState = document.getElementById('emptyState');
+            
+            grandTotal = cart.reduce((sum, item) => sum + item.total, 0);
+            
+            if (cart.length > 0) {
+                cartSection.style.display = 'block';
+                totalDisplay.style.display = 'block';
+                actionSection.style.display = 'block';
+                emptyState.style.display = 'none';
+                
+                cartBody.innerHTML = '';
+                cart.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td><strong>${item.name}</strong></td><td>${item.quantity.toFixed(1)}</td><td>₦${formatNumber(item.price)}</td><td><strong>₦${formatNumber(item.total)}</strong></td><td><button class="delete-btn" onclick="removeItem(${item.id})"><i class="fas fa-trash"></i></button></td>`;
+                    cartBody.appendChild(row);
+                });
+                
+                totalAmount.textContent = `₦${formatNumber(grandTotal)}`;
+                const itemWord = cart.length === 1 ? 'item' : 'items';
+                itemCount.textContent = `${cart.length} ${itemWord}`;
+            } else {
+                cartSection.style.display = 'none';
+                totalDisplay.style.display = 'none';
+                actionSection.style.display = 'none';
+                emptyState.style.display = 'block';
+            }
+        }
+        
+        function saveCart() { localStorage.setItem('mamaAjaniCart', JSON.stringify(cart)); }
+        
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (confirm('Clear all items from cart?')) {
+                cart = []; saveCart(); updateCartDisplay(); showToast('Cart cleared');
+            }
+        }
+        
+        function showWhatsAppModal() {
+            if (cart.length === 0) { showToast('Cart is empty!', 'warning'); return; }
+            invoiceNumber++; localStorage.setItem('mamaAjaniInvoiceNumber', invoiceNumber);
+            const defaultMessage = `Hello${customer.name ? ' ' + customer.name.split(' ')[0] : ''}! Here is your invoice from Mama Ajani Golden Supermarket. Total: ₦${formatNumber(grandTotal)}`;
+            document.getElementById('whatsappMessage').value = defaultMessage;
+            document.getElementById('whatsAppModal').classList.add('active');
+        }
+        
+        function closeWhatsAppModal() { document.getElementById('whatsAppModal').classList.remove('active'); }
+        
+        function sendWhatsAppInvoice() {
+            const countryCode = document.getElementById('countryCode').value.trim();
+            let phoneNumber = document.getElementById('whatsappNumber').value.trim();
+            const customMessage = document.getElementById('whatsappMessage').value.trim();
+            if (!phoneNumber) { showToast('Enter WhatsApp number!', 'warning'); return; }
+            phoneNumber = phoneNumber.replace(/[^\d]/g, '');
+            if (phoneNumber.length < 9) { showToast('Invalid phone number!', 'warning'); return; }
+            const invoiceText = generateWhatsAppInvoice();
+            let fullMessage = customMessage || `Hello! Here is your invoice from Mama Ajani Golden Supermarket:\n\n`;
+            fullMessage += `\n${invoiceText}`;
+            const encodedMessage = encodeURIComponent(fullMessage);
+            const whatsappNumber = countryCode + phoneNumber;
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+            closeWhatsAppModal(); showToast('📱 Invoice sent to WhatsApp');
+        }
+        
+        function generateWhatsAppInvoice() {
+            const vat = grandTotal * 0.075;
+            const totalWithVAT = grandTotal + vat;
+            let invoice = `*MAMA AJANI GOLDEN SUPERMARKET*\n25, Bola Street, Ebute Meta, Lagos\nInvoice #${invoiceNumber}\nDate: ${new Date().toLocaleDateString()}\nTime: ${new Date().toLocaleTimeString()}\n\n`;
+            if (customer.name) { invoice += `Customer: ${customer.name}\n`; if (customer.phone) invoice += `Phone: ${customer.phone}\n`; invoice += `\n`; }
+            invoice += `ITEMS:\n`; cart.forEach(item => {
+                const name = item.name.length > 20 ? item.name.substring(0, 17) + '...' : item.name;
+                invoice += `• ${name} x${item.quantity.toFixed(1)} = ₦${formatNumber(item.total)}\n`;
+            });
+            invoice += `\nSubtotal: ₦${formatNumber(grandTotal)}\nVAT (7.5%): ₦${formatNumber(vat)}\n*GRAND TOTAL: ₦${formatNumber(totalWithVAT)}*\n\nThank you for shopping with us! 🛒\n📞 0803-GOLDEN-SUPER\n📍 25, Bola Street, Ebute Meta, Lagos`;
+            return invoice;
+        }
+        
+        function showEmailModal() {
+            if (cart.length === 0) { showToast('Cart is empty!', 'warning'); return; }
+            invoiceNumber++; localStorage.setItem('mamaAjaniInvoiceNumber', invoiceNumber);
+            document.getElementById('emailModal').classList.add('active');
+        }
+        
+        function closeEmailModal() { document.getElementById('emailModal').classList.remove('active'); }
+        
+        function sendEmailInvoice() {
+            const recipientEmail = document.getElementById('recipientEmail').value.trim();
+            const emailMessage = document.getElementById('emailMessage').value;
+            if (!recipientEmail) { showToast('Enter email address!', 'warning'); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) { showToast('Invalid email!', 'warning'); return; }
+            const invoiceText = generateReceiptText();
+            const fullMessage = `${emailMessage || 'Dear customer, please find your invoice below:'}\n\n${invoiceText}`;
+            const mailtoLink = `mailto:${recipientEmail}?subject=Mama Ajani Invoice #${invoiceNumber}&body=${encodeURIComponent(fullMessage)}`;
+            window.location.href = mailtoLink; closeEmailModal(); showToast('📧 Invoice sent');
+        }
+        
+        function printReceipt() {
+            if (cart.length === 0) { showToast('Cart is empty!', 'warning'); return; }
+            invoiceNumber++; localStorage.setItem('mamaAjaniInvoiceNumber', invoiceNumber);
+            const vat = grandTotal * 0.075;
+            const totalWithVAT = grandTotal + vat;
+            const receiptHTML = `<!DOCTYPE html><html><head><title>Invoice #${invoiceNumber}</title><style>body{font-family:Arial;padding:20px;}.header{text-align:center;margin-bottom:30px;}.items-table{width:100%;border-collapse:collapse;margin:20px 0;}.items-table th,.items-table td{padding:10px;border-bottom:1px solid #ddd;}.total{text-align:right;font-size:1.2em;font-weight:bold;margin-top:30px;}</style></head><body><div class="header"><h2>MAMA AJANI GOLDEN SUPERMARKET</h2><p>25, Bola Street, Ebute Meta, Lagos</p><p>Invoice #${invoiceNumber}</p><p>${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}</p></div>${customer.name?`<p><strong>Customer:</strong> ${customer.name}</p>`:''}${customer.phone?`<p><strong>Phone:</strong> ${customer.phone}</p>`:''}<table class="items-table"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${cart.map(item=>`<tr><td>${item.name}</td><td>${item.quantity.toFixed(1)}</td><td>₦${formatNumber(item.price)}</td><td>₦${formatNumber(item.total)}</td></tr>`).join('')}</tbody></table><div class="total"><p>Total: ₦${formatNumber(grandTotal)}</p><p>VAT (7.5%): ₦${formatNumber(vat)}</p><p><strong>GRAND TOTAL: ₦${formatNumber(totalWithVAT)}</strong></p></div><div style="margin-top:40px;text-align:center;"><p>Thank you for shopping with us!</p><p>📞 0803-GOLDEN-SUPER</p></div></body></html>`;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(receiptHTML);
+            printWindow.document.close();
+            setTimeout(() => { printWindow.print(); printWindow.close(); }, 250);
+            showToast('🖨️ Receipt ready');
+        }
+        
+        async function downloadPDFReceipt() {
+            if (cart.length === 0) { showToast('Cart is empty!', 'warning'); return; }
+            invoiceNumber++; localStorage.setItem('mamaAjaniInvoiceNumber', invoiceNumber);
+            showToast('Generating PDF...');
+            try {
+                const doc = new jsPDF();
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const margin = 15;
+                doc.setFontSize(20); doc.setFont('helvetica', 'bold');
+                doc.text('MAMA AJANI GOLDEN SUPERMARKET', pageWidth / 2, 20, { align: 'center' });
+                doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+                doc.text('25, Bola Street, Ebute Meta, Lagos', pageWidth / 2, 28, { align: 'center' });
+                doc.text(`Invoice #${invoiceNumber}`, pageWidth / 2, 35, { align: 'center' });
+                doc.text(`${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, pageWidth / 2, 42, { align: 'center' });
+                let yPos = 50;
+                if (customer.name || customer.phone) {
+                    doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+                    doc.text('CUSTOMER INFORMATION', margin, yPos); yPos += 8;
+                    doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+                    if (customer.name) { doc.text(`Name: ${customer.name}`, margin, yPos); yPos += 6; }
+                    if (customer.phone) { doc.text(`Phone: ${customer.phone}`, margin, yPos); yPos += 6; }
+                    yPos += 10;
+                }
+                doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+                doc.text('Item', margin, yPos); doc.text('Qty', margin + 100, yPos);
+                doc.text('Price', margin + 130, yPos); doc.text('Total', margin + 160, yPos);
+                yPos += 8; doc.setFont('helvetica', 'normal');
+                cart.forEach(item => {
+                    const name = item.name.length > 25 ? item.name.substring(0, 22) + '...' : item.name;
+                    doc.text(name, margin, yPos); doc.text(item.quantity.toFixed(1), margin + 100, yPos);
+                    doc.text(`₦${formatNumber(item.price)}`, margin + 130, yPos);
+                    doc.text(`₦${formatNumber(item.total)}`, margin + 160, yPos); yPos += 8;
+                });
+                yPos += 10; const vat = grandTotal * 0.075; const totalWithVAT = grandTotal + vat;
+                doc.text(`Subtotal: ₦${formatNumber(grandTotal)}`, margin + 100, yPos); yPos += 8;
+                doc.text(`VAT (7.5%): ₦${formatNumber(vat)}`, margin + 100, yPos); yPos += 8;
+                doc.setFont('helvetica', 'bold'); doc.text(`GRAND TOTAL: ₦${formatNumber(totalWithVAT)}`, margin + 100, yPos);
+                yPos += 20; doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+                doc.text('Thank you for shopping with us!', pageWidth / 2, yPos, { align: 'center' }); yPos += 6;
+                doc.text('📞 0803-GOLDEN-SUPER | 📍 25, Bola Street, Ebute Meta, Lagos', pageWidth / 2, yPos, { align: 'center' });
+                doc.save(`Invoice_${invoiceNumber}.pdf`); showToast('✅ PDF downloaded');
+            } catch (error) { console.error('PDF error:', error); showToast('❌ PDF failed', 'error'); }
+        }
+        
+        function generateReceiptText() {
+            const vat = grandTotal * 0.075; const totalWithVAT = grandTotal + vat;
+            let receipt = `MAMA AJANI GOLDEN SUPERMARKET\n25, Bola Street, Ebute Meta, Lagos\nInvoice #${invoiceNumber}\nDate: ${new Date().toLocaleDateString()}\nTime: ${new Date().toLocaleTimeString()}\n\n`;
+            if (customer.name) { receipt += `Customer: ${customer.name}\n`; if (customer.phone) receipt += `Phone: ${customer.phone}\n`; receipt += `\n`; }
+            receipt += `ITEMS:\n----------------------------\n`; cart.forEach(item => {
+                const name = item.name.length > 25 ? item.name.substring(0, 22) + '...' : item.name;
+                receipt += `${name}\n  Qty: ${item.quantity.toFixed(1)} x ₦${formatNumber(item.price)} = ₦${formatNumber(item.total)}\n`;
+            });
+            receipt += `\nSubtotal: ₦${formatNumber(grandTotal)}\nVAT (7.5%): ₦${formatNumber(vat)}\nGRAND TOTAL: ₦${formatNumber(totalWithVAT)}\n\nThank you for shopping with us!\n📞 0803-GOLDEN-SUPER`;
+            return receipt;
+        }
+        
+        function formatNumber(num) { return num.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2}); }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast'); toast.textContent = message;
+            if (type === 'warning') toast.style.background = 'linear-gradient(90deg, #FFA500, var(--gold))';
+            else if (type === 'error') toast.style.background = 'linear-gradient(90deg, #DC143C, #FF6B6B)';
+            else if (type === 'whatsapp') toast.style.background = 'linear-gradient(90deg, var(--whatsapp), var(--whatsapp-dark))';
+            toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) element.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
